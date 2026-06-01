@@ -16,8 +16,26 @@ const featureCards = [
 ]
 
 const featuredTiles = [
-  { region: 'Columbia River', name: 'DART', nameSize: 'text-3xl' },
-  { region: 'Columbia River', name: 'Inseason\nForecasts', nameSize: 'text-xl' },
+  {
+    region: 'Columbia River',
+    name: 'DART',
+    bg: 'linear-gradient(160deg, #4a7c59 0%, #2d5a3d 35%, #3a7a6a 65%, #2a5e7a 100%)',
+  },
+  {
+    region: 'Columbia River',
+    name: 'Inseason\nForecasts',
+    bg: 'linear-gradient(160deg, #3a6e8a 0%, #2a5270 35%, #4a7a6a 65%, #3a6a55 100%)',
+  },
+  {
+    region: 'Sacramento River',
+    name: 'Fish Model',
+    bg: 'linear-gradient(160deg, #2a4a6a 0%, #1e3d5a 35%, #3a6a7a 65%, #4a7a5a 100%)',
+  },
+  {
+    region: 'California Central Valley',
+    name: 'SacPAS',
+    bg: 'linear-gradient(160deg, #6a7a8a 0%, #4a6070 35%, #2a4e6a 65%, #5a7a8a 100%)',
+  },
 ]
 
 export default function Home() {
@@ -57,31 +75,32 @@ export default function Home() {
       </section>
 
       {/* Featured tiles on panoramic background */}
-      <section
-        className="py-10 px-8"
-        style={{
-          background:
-            'linear-gradient(to right, #1e3e52 0%, #2e5260 40%, #3a5e5a 70%, #2a4a50 100%)',
-        }}
-      >
-        <div className="max-w-5xl mx-auto flex gap-6">
-          {featuredTiles.map(({ region, name, nameSize }) => (
+      <section className="py-10 px-8" style={{ background: '#7db8ca' }}>
+        <div className="max-w-3xl mx-auto grid grid-cols-2 gap-3">
+          {featuredTiles.map(({ region, name, bg }) => (
             <a
               key={name}
               href="#"
-              className="bg-white hover:bg-slate-50 transition-colors cursor-pointer w-52 shrink-0"
+              className="relative block overflow-hidden"
+              style={{ aspectRatio: '2/1' }}
             >
-              <div className="bg-[#1c3d52] px-4 py-1.5">
-                <p className="text-white text-[10px] font-semibold tracking-widest uppercase">{region}</p>
-              </div>
-              <div className="px-4 py-5">
+              {/* Photo background */}
+              <div className="absolute inset-0" style={{ background: bg }} />
+              {/* Dark gradient overlay for text legibility */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+              {/* Text */}
+              <div className="absolute top-0 left-0 p-4">
+                <p className="text-white text-[10px] font-semibold tracking-widest uppercase mb-0.5">
+                  {region}
+                </p>
                 {name.includes('\n') ? (
-                  <>
-                    <p className={`text-[#1c3d52] font-bold leading-snug ${nameSize}`}>{name.split('\n')[0]}</p>
-                    <p className={`text-[#1c3d52] font-bold leading-snug ${nameSize}`}>{name.split('\n')[1]}</p>
-                  </>
+                  name.split('\n').map((line) => (
+                    <p key={line} className="text-white text-2xl font-bold leading-tight">
+                      {line}
+                    </p>
+                  ))
                 ) : (
-                  <p className={`text-[#1c3d52] font-bold ${nameSize}`}>{name}</p>
+                  <p className="text-white text-3xl font-bold leading-tight">{name}</p>
                 )}
               </div>
             </a>

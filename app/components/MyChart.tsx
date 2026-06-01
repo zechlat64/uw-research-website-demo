@@ -13,11 +13,21 @@ const MyChart = () => {
     xAxis: {
       categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May']
     },
+    legend: {
+      bubbleLegend: {
+        enabled: true
+      }
+    },
     series: [
       {
         type: 'line',
         name: 'Monthly Sales',
         data: [29.9, 71.5, 106.4, 129.2, 144.0]
+      },
+      {
+        type: 'line',
+        name: 'Monthly Sales',
+        data: [28.9, 51.5, 126.4, 124.2, 184.0]
       }
     ],
     credits: {
