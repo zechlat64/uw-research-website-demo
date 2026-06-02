@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "csv-parse": "^6.2.1",
     "highcharts": "^12.6.0",
     "highcharts-react-official": "^3.2.3",
     "next": "16.2.6",

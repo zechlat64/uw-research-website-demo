@@ -10,7 +10,14 @@ interface Props {
 const AdultMgChart = ({ data }: Props) => {
   const options: Highcharts.Options = {
     title: {
-      text: 'Chinook Adult Passage — Bonneville Dam 2025',
+      text: 'Chinook Adult Passage — Bonneville Dam 2025'
+    },
+    subtitle: {
+      text: 'Adult Passage',
+      style: {
+        fontWeight: 'bold',
+        fontFamily: 'Open Sans'
+      }
     },
     xAxis: {
       type: 'datetime',

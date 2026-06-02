@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import Header from '../components/Header'
+import Footer from '../components/Footer'
 import Link from 'next/link'
 import AdultMgChart from '../components/AdultMgChart'
 
@@ -28,7 +29,7 @@ const credits = [
 
 function parseCsv(): [number, number][] {
   const csv = fs.readFileSync(
-    path.join(process.cwd(), 'data', 'adultmg_Chin_BON_2025.csv'),
+    path.join(process.cwd(), 'data', 'adultDaily_Chin_BON_2025.csv'),
     'utf8'
   )
   return csv
@@ -98,6 +99,8 @@ export default function DataPage() {
           <AdultMgChart data={chartData} />
         </div>
       </main>
+
+      <Footer />
     </div>
   )
 }

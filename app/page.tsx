@@ -1,4 +1,5 @@
 import Header from './components/Header'
+import Footer from './components/Footer'
 
 const featureCards = [
   {
@@ -76,7 +77,7 @@ export default function Home() {
 
       {/* Featured tiles on panoramic background */}
       <section className="py-10 px-8" style={{ background: '#7db8ca' }}>
-        <div className="max-w-3xl mx-auto grid grid-cols-2 gap-3">
+        <div className="max-w-3xl mx-auto grid grid-cols-2 gap-x-5 gap-y-13">
           {featuredTiles.map(({ region, name, bg }) => (
             <a
               key={name}
@@ -107,6 +108,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <Footer full />
     </div>
   )
 }
