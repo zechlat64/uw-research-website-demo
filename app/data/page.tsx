@@ -1,9 +1,7 @@
-import fs from 'fs'
-import path from 'path'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import Link from 'next/link'
-import AdultMgChart from '../components/AdultMgChart'
+import VisualAdultDailyAllBON2025 from '../components/visual_adultDaily_All_BON_2025'
 
 const tabs = [
   'GraphicArt',
@@ -27,24 +25,7 @@ const credits = [
   'Oregon Department of Fish & Wildlife #',
 ]
 
-function parseCsv(): [number, number][] {
-  const csv = fs.readFileSync(
-    path.join(process.cwd(), 'data', 'adultDaily_Chin_BON_2025.csv'),
-    'utf8'
-  )
-  return csv
-    .trim()
-    .split('\n')
-    .map((line) => {
-      const [date, count] = line.split(',')
-      const [month, day] = date.split('/').map(Number)
-      const ts = Date.UTC(2025, month - 1, day)
-      return [ts, Math.max(0, Number(count))]
-    })
-}
-
 export default function DataPage() {
-  const chartData = parseCsv()
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Header />
@@ -93,10 +74,10 @@ export default function DataPage() {
         </nav>
       </div>
 
-      {/* Main content — charts go here */}
+      {/* Main content */}
       <main className="flex gap-6 p-8">
         <div className="flex-shrink-0">
-          <AdultMgChart data={chartData} />
+          <VisualAdultDailyAllBON2025 />
         </div>
       </main>
 
