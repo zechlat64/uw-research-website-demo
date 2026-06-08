@@ -16,7 +16,7 @@ const SPECIES_LABELS: Record<string, string> = {
 export async function GET() {
   try {
     const csvText = fs.readFileSync(
-      path.join(process.cwd(), 'data', 'adultDaily_All_BON_2025.csv'),
+      path.join(process.cwd(), 'data', 'adultDaily_All_BON_2025_10YearAvg.csv'),
       'utf8'
     )
 
@@ -27,11 +27,18 @@ export async function GET() {
     })
 
     const speciesKeys = Object.keys(records[0] ?? {}).filter(
-      col => !NON_SPECIES_COLS.has(col) && col.trim() !== ''
+      col => !NON_SPECIES_COLS.has(col) && !col.endsWith('10Yr') && col.trim() !== ''
+    )
+
+    const tenYrAvgKeys = Object.keys(records[0] ?? {}).filter(
+      col => col.endsWith('10Yr') && col.trim() !== ''
     )
 
     const series: Record<string, [number, number][]> = {}
     speciesKeys.forEach(s => { series[s] = [] })
+
+    const tenYrSeries: Record<string, [number, number][]> = {}
+    tenYrAvgKeys.forEach(k => { tenYrSeries[k] = [] })
 
     for (const row of records) {
       const [year, month, day] = row['Date'].split('-').map(Number)
@@ -40,14 +47,20 @@ export async function GET() {
         const val = parseFloat(row[s])
         series[s].push([ts, isNaN(val) || val < 0 ? 0 : val])
       })
+      tenYrAvgKeys.forEach(k => {
+        const val = parseFloat(row[k])
+        tenYrSeries[k].push([ts, isNaN(val) || val < 0 ? 0 : val])
+      })
     }
 
+    const tenYrAvgKeySet = new Set(tenYrAvgKeys)
     const species = speciesKeys.map(key => ({
       key,
       label: SPECIES_LABELS[key] ?? key,
+      has10Yr: tenYrAvgKeySet.has(`${key}10Yr`),
     }))
 
-    return Response.json({ series, species })
+    return Response.json({ series, tenYrSeries, species })
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     return Response.json({ error: message }, { status: 500 })
