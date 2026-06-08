@@ -20,6 +20,7 @@ const featuredTiles = [
   {
     region: 'Columbia River',
     name: 'DART',
+    href: 'data',
     bg: 'linear-gradient(160deg, #4a7c59 0%, #2d5a3d 35%, #3a7a6a 65%, #2a5e7a 100%)',
   },
   {
@@ -78,10 +79,10 @@ export default function Home() {
       {/* Featured tiles on panoramic background */}
       <section className="py-10 px-8" style={{ background: '#7db8ca' }}>
         <div className="max-w-3xl mx-auto grid grid-cols-2 gap-x-5 gap-y-13">
-          {featuredTiles.map(({ region, name, bg }) => (
+          {featuredTiles.map(({ region, name, href, bg }) => (
             <a
               key={name}
-              href="#"
+              href={href || "#"}
               className="relative block overflow-hidden"
               style={{ aspectRatio: '2/1' }}
             >

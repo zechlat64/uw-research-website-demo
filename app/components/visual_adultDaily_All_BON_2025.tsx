@@ -3,16 +3,10 @@
 import { useState, useEffect } from 'react';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
+import AccessibilityModule from 'highcharts/modules/accessibility';
 
-const COLOR_MAP: Record<string, string> = {
-  Chin:   '#2a7ab5',
-  Stlhd:  '#e06c00',
-  WStlhd: '#c0392b',
-  Sock:   '#8e44ad',
-  Coho:   '#27ae60',
-  Shad:   '#95a5a6',
-};
-const FALLBACK_COLORS = ['#3498db', '#e67e22', '#e74c3c', '#9b59b6', '#2ecc71', '#bdc3c7'];
+//AccessibilityModule(Highcharts);
+const COLORS = ['#3498db', '#b91900', '#e74c3c', '#9b59b6', '#2ecc71', '#bdc3c7'];
 
 type SpeciesMeta = { key: string; label: string; has10Yr: boolean };
 
@@ -37,9 +31,6 @@ export default function VisualAdultDailyAllBON2025() {
   }, []);
 
   const activeMeta = speciesList.find(s => s.key === selected);
-  const activeColor = selected
-    ? (COLOR_MAP[selected] ?? FALLBACK_COLORS[speciesList.findIndex(s => s.key === selected) % FALLBACK_COLORS.length])
-    : '#2a7ab5';
 
   const chartSeries: Highcharts.SeriesOptionsType[] = [];
   if (activeMeta && series[selected]?.length) {
@@ -47,7 +38,7 @@ export default function VisualAdultDailyAllBON2025() {
       type: 'line' as const,
       name: activeMeta.label,
       data: series[selected],
-      color: activeColor,
+      color: COLORS[0],
       marker: { enabled: false },
     });
   }
@@ -56,7 +47,7 @@ export default function VisualAdultDailyAllBON2025() {
       type: 'line' as const,
       name: `${activeMeta.label} 10-Yr Avg`,
       data: tenYrSeries[`${selected}10Yr`],
-      color: activeColor,
+      color: COLORS[1],
       dashStyle: 'ShortDot',
       opacity: 0.5,
       marker: { enabled: false },
@@ -81,6 +72,13 @@ export default function VisualAdultDailyAllBON2025() {
     legend: { enabled: true },
     series: chartSeries,
     credits: { enabled: false },
+    accessibility: {
+      enabled: true,
+      description: `Daily adult ${activeMeta?.label ?? 'fish'} passage counts at Bonneville Dam in 2025.`,
+      point: {
+        valueDescriptionFormat: '{point.x:%B %e}: {point.y} fish',
+      },
+    },
   };
 
   return (
