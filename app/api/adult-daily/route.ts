@@ -1,65 +1,76 @@
-import fs from 'fs'
-import path from 'path'
-import { parse } from 'csv-parse/sync'
+import postgres from 'postgres'
 
-const NON_SPECIES_COLS = new Set(['Project', 'Date', 'Chinook Run', 'TempC'])
+const sql = postgres(process.env.DATABASE_URL!)
+
+const LABEL_TO_KEY: Record<string, string> = {
+  'Chinook':        'Chin',
+  'Jack Chinook':   'JChin',
+  'Steelhead':      'Stlhd',
+  'Wild Steelhead': 'WStlhd',
+  'Sockeye':        'Sock',
+  'Coho':           'Coho',
+  'Jack Coho':      'JCoho',
+  'Shad':           'Shad',
+  'Bull Trout':     'BTrout',
+  'Chum':           'Chum',
+  'Pink':           'Pink',
+  'Lamprey Day':    'LmpryDay',
+  'Lamprey Night':  'LmpryNight',
+  'Lamprey LPS':    'LmpryLPS',
+}
 
 const SPECIES_LABELS: Record<string, string> = {
-  Chin:   'Chinook',
-  Stlhd:  'Steelhead',
-  WStlhd: 'Wild Steelhead',
-  Sock:   'Sockeye',
-  Coho:   'Coho',
-  Shad:   'Shad',
+  Chin:      'Chinook',
+  JChin:     'Jack Chinook',
+  Stlhd:     'Steelhead',
+  WStlhd:    'Wild Steelhead',
+  Sock:      'Sockeye',
+  Coho:      'Coho',
+  JCoho:     'Jack Coho',
+  Shad:      'Shad',
+  BTrout:    'Bull Trout',
+  Chum:      'Chum',
+  Pink:      'Pink',
+  LmpryDay:  'Lamprey Day',
+  LmpryNight:'Lamprey Night',
+  LmpryLPS:  'Lamprey LPS',
 }
 
 export async function GET() {
   try {
-    const csvText = fs.readFileSync(
-      path.join(process.cwd(), 'data', 'adultDaily_All_BON_2025_10YearAvg.csv'),
-      'utf8'
-    )
-
-    const records: Record<string, string>[] = parse(csvText, {
-      columns: true,
-      skip_empty_lines: true,
-      relax_column_count: true,
-    })
-
-    const speciesKeys = Object.keys(records[0] ?? {}).filter(
-      col => !NON_SPECIES_COLS.has(col) && !col.endsWith('10Yr') && col.trim() !== ''
-    )
-
-    const tenYrAvgKeys = Object.keys(records[0] ?? {}).filter(
-      col => col.endsWith('10Yr') && col.trim() !== ''
-    )
-
+    const rows = await sql<{ date: string; species: string; count: number; is_10yr_avg: boolean }[]>`
+      SELECT date, species, count, is_10yr_avg
+      FROM adult_passage
+    `
     const series: Record<string, [number, number][]> = {}
-    speciesKeys.forEach(s => { series[s] = [] })
-
     const tenYrSeries: Record<string, [number, number][]> = {}
-    tenYrAvgKeys.forEach(k => { tenYrSeries[k] = [] })
+    const speciesSet = new Set<string>()
+    const tenYrSpeciesSet = new Set<string>()
 
-    for (const row of records) {
-      const [year, month, day] = row['Date'].split('-').map(Number)
-      const ts = Date.UTC(year, month - 1, day)
-      speciesKeys.forEach(s => {
-        const val = parseFloat(row[s])
-        series[s].push([ts, isNaN(val) || val < 0 ? 0 : val])
-      })
-      tenYrAvgKeys.forEach(k => {
-        const val = parseFloat(row[k])
-        tenYrSeries[k].push([ts, isNaN(val) || val < 0 ? 0 : val])
-      })
+    for (const row of rows) {
+      const key = LABEL_TO_KEY[row.species] ?? row.species
+      const d = new Date(row.date)
+      const ts = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+      const val = row.count < 0 ? 0 : row.count
+
+      if (row.is_10yr_avg) {
+        const tenYrKey = `${key}10Yr`
+        if (!tenYrSeries[tenYrKey]) tenYrSeries[tenYrKey] = []
+        tenYrSeries[tenYrKey].push([ts, val])
+        tenYrSpeciesSet.add(key)
+      } else {
+        if (!series[key]) series[key] = []
+        series[key].push([ts, val])
+        speciesSet.add(key)
+      }
     }
 
-    const tenYrAvgKeySet = new Set(tenYrAvgKeys)
-    const species = speciesKeys.map(key => ({
+    const species = [...speciesSet].map(key => ({
       key,
       label: SPECIES_LABELS[key] ?? key,
-      has10Yr: tenYrAvgKeySet.has(`${key}10Yr`),
+      has10Yr: tenYrSpeciesSet.has(key),
     }))
-
+    console.log(species[0])
     return Response.json({ series, tenYrSeries, species })
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
