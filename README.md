@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UW Fish Passage Research Website
 
-## Getting Started
+A Next.js web application for visualizing adult salmonid passage data at Bonneville Dam. Built as a demo for the University of Washington's Columbia Basin Research (CBR).
 
-First, run the development server:
+## Features
+
+- Daily adult fish passage counts for 2025 by species
+- Optional 10-year average overlay
+- Data served from a PostgreSQL database
+
+## Tech Stack
+
+- [Next.js 16](https://nextjs.org/) — React framework
+- [Highcharts](https://www.highcharts.com/) — charting library
+- [PostgreSQL](https://www.postgresql.org/) — database
+- [Docker](https://www.docker.com/) — runs the database locally
+- [postgres.js](https://github.com/porsager/postgres) — database client
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18+)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [Python](https://www.python.org/) (v3.8+)
+
+## Setup
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+Copy the example env file and fill in your values:
+
+```bash
+cp .env.local.example .env.local
+```
+
+The default values in `.env.local.example` match the Docker configuration below, so no changes are needed if you use Docker as-is.
+
+### 3. Start the database
+
+```bash
+docker compose up -d
+```
+
+This starts a PostgreSQL container on port 5432 and automatically creates the `adult_passage` table from `schema.sql`.
+
+### 4. Load the data
+
+Set up a Python virtual environment and run the ETL script:
+
+```bash
+python -m venv .venv
+
+# macOS/Linux
+source .venv/bin/activate
+
+# Windows
+.\.venv\Scripts\Activate.ps1
+
+pip install pandas psycopg2-binary python-dotenv
+python csv-etl-to-postgre.py
+```
+
+This reads `data/adultDaily_All_BON_2025_10YearAvg.csv` and loads it into the database.
+
+### 5. Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Data
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Passage count data is sourced from the [Columbia Basin Research DART](https://www.cbr.washington.edu/dart) (Data Access in Real Time) project at the University of Washington.

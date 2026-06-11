@@ -21,6 +21,8 @@
 /build
 
 # misc
+/public/Screenshots
+Notes_for_me*
 .DS_Store
 *.pem
 
@@ -32,6 +34,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.local.example
 .vscode
 .venv
 

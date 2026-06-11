@@ -70,7 +70,6 @@ export async function GET() {
       label: SPECIES_LABELS[key] ?? key,
       has10Yr: tenYrSpeciesSet.has(key),
     }))
-    console.log(species[0])
     return Response.json({ series, tenYrSeries, species })
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
