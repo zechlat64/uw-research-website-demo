@@ -1,4 +1,5 @@
-# UW Fish Passage Research Website
+# Columbia Basin Research Website - Interactive Visualizations Demonstration
+Live deployment: [CBR Demo](https://uw-research-website-demo.vercel.app/)
 
 A Next.js web application for visualizing adult salmonid passage data at Bonneville Dam. Built as a demo for the University of Washington's Columbia Basin Research (CBR).
 
